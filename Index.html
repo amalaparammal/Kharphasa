@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kharphasa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:         #0e0b08;
+      --surface:    #171210;
+      --cream:      #f0e8dc;
+      --cream-dim:  #b8a898;
+      --terra:      #b85c35;
+      --ochre:      #c4954a;
+      --line:       rgba(240,232,220,0.1);
+      --font-head:  'Cormorant', Georgia, serif;
+      --font-body:  'Jost', sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--cream);
+      font-family: var(--font-body);
+      font-weight: 300;
+      overflow-x: hidden;
+    }
+
+    /* ── WOVEN TEXTURE OVERLAY ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        repeating-linear-gradient(0deg,   transparent, transparent 3px, rgba(240,232,220,0.018) 3px, rgba(240,232,220,0.018) 4px),
+        repeating-linear-gradient(90deg,  transparent, transparent 3px, rgba(240,232,220,0.018) 3px, rgba(240,232,220,0.018) 4px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 28px 48px;
+      background: linear-gradient(to bottom, rgba(14,11,8,0.9) 0%, transparent 100%);
+    }
+
+    .nav-logo {
+      font-family: var(--font-head);
+      font-size: 1.1rem;
+      font-weight: 400;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--cream);
+      text-decoration: none;
+      opacity: 0;
+      animation: fadeIn 1.2s ease 0.3s forwards;
+    }
+
+    .nav-link {
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--cream-dim);
+      text-decoration: none;
+      transition: color 0.3s;
+      opacity: 0;
+      animation: fadeIn 1.2s ease 0.5s forwards;
+    }
+    .nav-link:hover { color: var(--cream); }
+
+    /* ── HERO ── */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 0 48px 0 48px;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    /* diagonal accent line */
+    .hero::after {
+      content: '';
+      position: absolute;
+      top: 0; right: 120px;
+      width: 1px;
+      height: 100%;
+      background: linear-gradient(to bottom, transparent, var(--terra) 40%, var(--ochre) 60%, transparent);
+      opacity: 0.35;
+    }
+
+    .hero-eyebrow {
+      font-size: 0.68rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--ochre);
+      margin-bottom: 24px;
+      opacity: 0;
+      animation: slideUp 1s ease 0.6s forwards;
+    }
+
+    .hero-title {
+      font-family: var(--font-head);
+      font-size: clamp(5rem, 14vw, 13rem);
+      font-weight: 300;
+      line-height: 0.9;
+      letter-spacing: -0.02em;
+      color: var(--cream);
+      opacity: 0;
+      animation: slideUp 1.1s ease 0.8s forwards;
+    }
+
+    .hero-title em {
+      font-style: italic;
+      color: var(--terra);
+    }
+
+    .hero-sub {
+      margin-top: 40px;
+      max-width: 460px;
+      font-size: 0.95rem;
+      line-height: 1.85;
+      color: var(--cream-dim);
+      font-weight: 300;
+      opacity: 0;
+      animation: slideUp 1s ease 1.1s forwards;
+    }
+
+    .hero-scroll {
+      position: absolute;
+      bottom: 48px;
+      left: 48px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--cream-dim);
+      opacity: 0;
+      animation: fadeIn 1s ease 1.8s forwards;
+    }
+
+    .scroll-line {
+      width: 40px;
+      height: 1px;
+      background: var(--ochre);
+      animation: expandWidth 1.5s ease 2s forwards;
+      transform-origin: left;
+      transform: scaleX(0);
+    }
+
+    /* ── STORY SECTION ── */
+    .story {
+      position: relative;
+      z-index: 1;
+      padding: 120px 48px;
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 80px;
+      border-top: 1px solid var(--line);
+    }
+
+    .story-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--ochre);
+      padding-top: 6px;
+    }
+
+    .story-body {
+      font-family: var(--font-head);
+      font-size: clamp(1.5rem, 2.8vw, 2.2rem);
+      font-weight: 300;
+      line-height: 1.6;
+      color: var(--cream);
+    }
+
+    .story-body em {
+      font-style: italic;
+      color: var(--cream-dim);
+    }
+
+    /* ── PILLARS ── */
+    .pillars {
+      position: relative;
+      z-index: 1;
+      padding: 0 48px 120px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: var(--line);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .pillar {
+      background: var(--bg);
+      padding: 48px 40px;
+      transition: background 0.4s;
+    }
+    .pillar:hover { background: var(--surface); }
+
+    .pillar-num {
+      font-family: var(--font-head);
+      font-size: 3rem;
+      font-weight: 300;
+      color: var(--line);
+      line-height: 1;
+      margin-bottom: 24px;
+      font-style: italic;
+    }
+
+    .pillar-title {
+      font-size: 0.7rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--ochre);
+      margin-bottom: 16px;
+    }
+
+    .pillar-text {
+      font-size: 0.9rem;
+      line-height: 1.8;
+      color: var(--cream-dim);
+    }
+
+    /* ── COMMUNITY / SIGNUP ── */
+    .community {
+      position: relative;
+      z-index: 1;
+      padding: 120px 48px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+
+    .community-heading {
+      font-family: var(--font-head);
+      font-size: clamp(2.5rem, 5vw, 4rem);
+      font-weight: 300;
+      line-height: 1.2;
+      color: var(--cream);
+    }
+
+    .community-heading span {
+      display: block;
+      font-style: italic;
+      color: var(--terra);
+    }
+
+    .community-note {
+      margin-top: 20px;
+      font-size: 0.85rem;
+      line-height: 1.85;
+      color: var(--cream-dim);
+      max-width: 380px;
+    }
+
+    .signup-form {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .signup-form label {
+      font-size: 0.65rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--ochre);
+    }
+
+    .signup-form input {
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--cream-dim);
+      padding: 14px 0;
+      font-family: var(--font-body);
+      font-size: 1rem;
+      font-weight: 300;
+      color: var(--cream);
+      outline: none;
+      transition: border-color 0.3s;
+      width: 100%;
+    }
+
+    .signup-form input::placeholder { color: rgba(240,232,220,0.3); }
+    .signup-form input:focus { border-color: var(--ochre); }
+
+    .signup-btn {
+      margin-top: 8px;
+      background: transparent;
+      border: 1px solid var(--terra);
+      color: var(--cream);
+      font-family: var(--font-body);
+      font-size: 0.7rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      padding: 18px 40px;
+      cursor: pointer;
+      transition: background 0.35s, color 0.35s;
+      align-self: flex-start;
+    }
+
+    .signup-btn:hover {
+      background: var(--terra);
+      color: var(--cream);
+    }
+
+    .success-msg {
+      display: none;
+      font-family: var(--font-head);
+      font-size: 1.3rem;
+      font-style: italic;
+      color: var(--ochre);
+      line-height: 1.6;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      position: relative;
+      z-index: 1;
+      border-top: 1px solid var(--line);
+      padding: 48px 48px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .footer-logo {
+      font-family: var(--font-head);
+      font-size: 0.95rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--cream-dim);
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 40px;
+    }
+
+    .footer-links a {
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--cream-dim);
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+    .footer-links a:hover { color: var(--ochre); }
+
+    .footer-origin {
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      color: rgba(240,232,220,0.25);
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeIn {
+      to { opacity: 1; }
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes expandWidth {
+      to { transform: scaleX(1); }
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      nav { padding: 24px 24px; }
+
+      .hero { padding: 0 24px; }
+      .hero::after { display: none; }
+
+      .story {
+        grid-template-columns: 1fr;
+        gap: 24px;
+        padding: 80px 24px;
+      }
+
+      .pillars {
+        grid-template-columns: 1fr;
+        padding: 0 24px 80px;
+      }
+
+      .community {
+        grid-template-columns: 1fr;
+        gap: 48px;
+        padding: 80px 24px;
+      }
+
+      footer {
+        flex-direction: column;
+        gap: 24px;
+        text-align: center;
+        padding: 40px 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a class="nav-logo" href="#">Kharphasa</a>
+    <a class="nav-link" href="https://instagram.com/kharphasa" target="_blank">Instagram ↗</a>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <p class="hero-eyebrow">Kannur · Kerala · 2026</p>
+    <h1 class="hero-title">Khar<em>phasa</em></h1>
+    <p class="hero-sub">
+      A community rooted in the memory of Indian handloom.
+      Cloth with ancestry. Fashion as self-authorship.
+      Built slowly, worn with intention.
+    </p>
+    <div class="hero-scroll">
+      <span class="scroll-line"></span>
+      <span>The story begins</span>
+    </div>
+  </section>
+
+  <!-- STORY -->
+  <section class="story">
+    <p class="story-label">Origin</p>
+    <p class="story-body">
+      My grandmother's hands knew the loom before they knew rest.
+      <em>Kharphasa began there — in the sound of a shuttle crossing,
+      in the weight of cloth that remembered who made it.</em>
+      This is not fast fashion. This is inheritance made wearable.
+    </p>
+  </section>
+
+  <!-- PILLARS -->
+  <section class="pillars">
+    <div class="pillar">
+      <div class="pillar-num">01</div>
+      <div class="pillar-title">Craft Lineage</div>
+      <p class="pillar-text">Every fabric sourced directly from artisan communities in Kannur, where weaving has been passed down for generations.</p>
+    </div>
+    <div class="pillar">
+      <div class="pillar-num">02</div>
+      <div class="pillar-title">Curation, Not Volume</div>
+      <p class="pillar-text">We are not a catalogue. We are a selection — made with the same discernment your grandmother used when she chose her saris.</p>
+    </div>
+    <div class="pillar">
+      <div class="pillar-num">03</div>
+      <div class="pillar-title">Story as Fabric</div>
+      <p class="pillar-text">You are not buying a garment. You are wearing a conversation — between the past and the present, between hands and cloth.</p>
+    </div>
+  </section>
+
+  <!-- COMMUNITY SIGNUP -->
+  <section class="community">
+    <div>
+      <h2 class="community-heading">
+        Be part of<br/>
+        <span>the weave.</span>
+      </h2>
+      <p class="community-note">
+        Kharphasa is launching in May 2026. Join the community to hear the story first — before the feed, before the drop, before everyone else knows the sound of the loom.
+      </p>
+    </div>
+
+    <div>
+      <div class="signup-form" id="signupForm">
+        <label for="name">Your Name</label>
+        <input type="text" id="name" placeholder="Amala" />
+
+        <label for="email">Email Address</label>
+        <input type="email" id="email" placeholder="you@example.com" />
+
+        <button class="signup-btn" onclick="handleSignup()">Join the Community</button>
+      </div>
+      <p class="success-msg" id="successMsg">
+        You're in. The loom is already moving.<br/>We'll find you when the time is right.
+      </p>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <span class="footer-logo">Kharphasa</span>
+    <div class="footer-links">
+      <a href="https://instagram.com/kharphasa" target="_blank">Instagram</a>
+      <a href="mailto:hello@kharphasa.com">hello@kharphasa.com</a>
+    </div>
+    <span class="footer-origin">Kannur, Kerala</span>
+  </footer>
+
+  <script>
+    function handleSignup() {
+      const name  = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      if (!email || !email.includes('@')) {
+        document.getElementById('email').style.borderColor = '#b85c35';
+        return;
+      }
+      document.getElementById('signupForm').style.display = 'none';
+      const msg = document.getElementById('successMsg');
+      msg.style.display = 'block';
+      msg.style.opacity = 0;
+      let op = 0;
+      const fade = setInterval(() => {
+        op += 0.05;
+        msg.style.opacity = op;
+        if (op >= 1) clearInterval(fade);
+      }, 30);
+    }
+  </script>
+
+</body>
+</html>
